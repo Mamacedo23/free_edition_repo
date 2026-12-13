@@ -1,0 +1,145 @@
+resources:
+  jobs:
+    pipeline_elt_compras:
+      name: Pipeline ELT Compras
+      tasks:
+        - task_key: Bronze_Layer
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/01_bronze_layer.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Calidad_Bronze_Layer
+          depends_on:
+            - task_key: Bronze_Layer
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/01_bronze_calidad.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Validacion_Calidad_BL
+          depends_on:
+            - task_key: Calidad_Bronze_Layer
+          condition_task:
+            left: '{{tasks.Calidad_Bronze_Layer.values.estado}}'
+            op: EQUAL_TO
+            right: Validación Exitosa
+          disabled: false
+          email_notifications: {}
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Silver_Layer
+          depends_on:
+            - outcome: "true"
+              task_key: Validacion_Calidad_BL
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/02_silver_layer.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Calidad_Silver_Layer
+          depends_on:
+            - task_key: Silver_Layer
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/02_silver_calidad.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Correo_Calidad_Bronze
+          depends_on:
+            - outcome: "false"
+              task_key: Validacion_Calidad_BL
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              lista_detalle: '{{tasks.Calidad_Bronze_Layer.values.detalle}}'
+            notebook_path: ../src/pipeline_etl_compras/Notificar Problemas Calidad.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Validad_Calidad_Silver
+          depends_on:
+            - task_key: Calidad_Silver_Layer
+          condition_task:
+            left: '{{tasks.Calidad_Silver_Layer.values.estado}}'
+            op: EQUAL_TO
+            right: Validación Exitosa
+          disabled: false
+          email_notifications: {}
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Gold_Layer
+          depends_on:
+            - outcome: "true"
+              task_key: Validad_Calidad_Silver
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/03_gold_layer.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Enviar_Correo_Error
+          depends_on:
+            - task_key: Gold_Layer
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/Notificar Ejecucion con Errores.ipynb
+            source: WORKSPACE
+          run_if: AT_LEAST_ONE_FAILED
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Enviar_Correo_Success
+          depends_on:
+            - task_key: Gold_Layer
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            notebook_path: ../src/pipeline_etl_compras/Notificar Ejecucion Exitosa.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+        - task_key: Correo_Calidad_Silver
+          depends_on:
+            - outcome: "false"
+              task_key: Validad_Calidad_Silver
+          disabled: false
+          email_notifications: {}
+          notebook_task:
+            base_parameters:
+              lista_detalle: '{{tasks.Calidad_Silver_Layer.values.detalle}}'
+            notebook_path: ../src/pipeline_etl_compras/Notificar Problemas Calidad.ipynb
+            source: WORKSPACE
+          run_if: ALL_SUCCESS
+          timeout_seconds: 0
+          webhook_notifications: {}
+      parameters:
+        - name: send_to
+          default: ${var.notification_email}
+      email_notifications:
+        no_alert_for_skipped_runs: false
+      max_concurrent_runs: 2
+      performance_target: STANDARD
+      queue:
+        enabled: true
+      timeout_seconds: 0
+      webhook_notifications: {}
