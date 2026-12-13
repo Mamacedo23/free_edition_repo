@@ -10,4 +10,3 @@ scratch/**
 **/!explorations/README.md
 reports/
 .pytest_cache/
-pyproject.toml

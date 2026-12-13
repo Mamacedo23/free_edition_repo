@@ -372,6 +372,6 @@ Un trigger `schedule:` nocturno que llame a `_deploy-bundle.yml` con `run_smoke:
 
 | Proyecto | Paso actual | Bloqueos / dudas |
 |---|---|---|
-| P1 | Paso 0 | |
+| P1 | Paso 1 (Paso 0 ✅ 2026-12-12) | Scope `bundle_fe_scope` pendiente en prod |
 | P2 | — | |
 | P3 | — | |
