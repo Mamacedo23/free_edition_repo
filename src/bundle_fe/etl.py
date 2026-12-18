@@ -7,7 +7,7 @@ con un Spark local.
 
 import argparse
 
-from pyspark.sql import DataFrame
+from pyspark.sql import DataFrame, SparkSession
 from pyspark.sql import functions as F
 
 ESTADOS = {
@@ -70,10 +70,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="etl", description="Transformación silver de compras")
     parser.add_argument("--catalog", required=True, help="Catálogo de Unity Catalog del entorno")
     parser.add_argument("--schema", required=True, help="Esquema dentro del catálogo")
+    parser.add_argument("--source-table", required=True, help="Tabla de compras raw (bronze)")
     return parser.parse_args(argv)
 
 
 def main(argv: list[str] | None = None) -> None:
-    """Entry point `etl` del wheel. Por ahora solo muestra los parámetros (la E/S llega en el Paso 3)."""
+    """Entry point `etl` del wheel: lee la tabla bronze, aplica transformar_compras y escribe
+    el resultado en `{catalog}.{schema}.silver_compras_wheel` (sobrescribe la tabla)."""
     args = parse_args(argv)
-    print(f"catalog={args.catalog} schema={args.schema}")
+    spark = SparkSession.builder.getOrCreate()
+    
+    destino = f"{args.catalog}.{args.schema}.silver_compras_wheel"
+    df = spark.table(args.source_table)
+    transformar_compras(df).write.mode("overwrite").saveAsTable(destino)
+    print(f"Escrito {destino} desde {args.source_table}")

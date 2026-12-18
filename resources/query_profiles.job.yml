@@ -1,0 +1,59 @@
+# Job diario (serverless) que descarga los Query Profiles de la última run terminada de otro job.
+# Código: src/propuesta_finops/download_query_profile.py, empaquetado en el wheel del bundle
+# (entry point `query_profiles`).
+#
+# Requisitos previos (una sola vez):
+#   - El Volume de salida debe existir:
+#       CREATE VOLUME IF NOT EXISTS <catalog>.<schema>.query_profiles;
+#   - La identidad que ejecuta el job necesita SELECT sobre system.query.history
+#     y permiso de lectura (CAN_VIEW) sobre el job que se perfila.
+#
+# Parámetro job_id: el job a perfilar. Se pasa al lanzar ("Run now with different parameters",
+# API run-now con job_parameters, o una run_job_task desde otro job). Vacío = la run falla
+# con un mensaje claro.
+resources:
+  jobs:
+    query_profiles_daily:
+      name: query_profiles_daily_${bundle.target}
+
+      # En target dev (mode: development) la programación queda en pausa automáticamente.
+      schedule:
+        quartz_cron_expression: "0 0 7 * * ?"   # todos los días a las 07:00
+        timezone_id: America/Lima
+        pause_status: UNPAUSED
+
+      max_concurrent_runs: 1
+      timeout_seconds: 3600
+
+      email_notifications:
+        on_failure:
+          - ${var.notification_email}
+
+      parameters:
+        - name: job_id
+          default: "924988642988907"
+        - name: out_dir
+          default: /Volumes/${var.catalog}/${var.schema}/query_profiles
+
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            # databricks-sdk y requests ya vienen en el entorno serverless.
+            dependencies:
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: descargar_query_profiles
+          environment_key: default
+          python_wheel_task:
+            package_name: bundle_fe
+            entry_point: query_profiles
+            parameters:
+              - --job-id
+              - "{{job.parameters.job_id}}"
+              - --out-dir
+              - "{{job.parameters.out_dir}}"
+              # Fuente por defecto: --source rest (API de Query History con la identidad del job).
+              # El endpoint /graphql de la UI rechaza tokens; por eso no se usa aquí.
+              # Sin --warehouse-id: system.query.history se lee con la SparkSession del job.

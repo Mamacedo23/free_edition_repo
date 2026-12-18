@@ -9,6 +9,11 @@ dependencies = [
     #
     # LIMITATION: for pipelines, dependencies are cached during development;
     # add dependencies to the 'environment' section of your pipeline.yml file instead
+    #
+    # propuesta_finops (query_profiles). Mínimos amplios: el entorno serverless ya los trae
+    # y así pip no los reinstala.
+    "requests>=2.28",
+    "databricks-sdk>=0.30",
 ]
 
 [dependency-groups]
@@ -25,6 +30,7 @@ dev = [
 
 [project.scripts]
 etl = "bundle_fe.etl:main"
+query_profiles = "propuesta_finops.download_query_profile:cli"
 
 [build-system]
 requires = ["hatchling"]
@@ -38,7 +44,7 @@ filterwarnings = [
 ]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/bundle_fe"]
+packages = ["src/bundle_fe", "src/propuesta_finops"]
 
 [tool.ruff]
 line-length = 120

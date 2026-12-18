@@ -8,7 +8,8 @@ resolution-markers = [
     "python_full_version >= '3.12' and extra == 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
     "python_full_version == '3.11.*' and extra == 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
     "python_full_version < '3.11' and extra == 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
-    "extra != 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
+    "python_full_version >= '3.11' and extra != 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
+    "python_full_version < '3.11' and extra != 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
 ]
 conflicts = [[
     { package = "bundle-fe", group = "connect" },
@@ -37,6 +38,10 @@ wheels = [
 name = "bundle-fe"
 version = "0.0.1"
 source = { editable = "." }
+dependencies = [
+    { name = "databricks-sdk" },
+    { name = "requests" },
+]
 
 [package.dev-dependencies]
 connect = [
@@ -52,6 +57,10 @@ dev = [
 ]
 
 [package.metadata]
+requires-dist = [
+    { name = "databricks-sdk", specifier = ">=0.30" },
+    { name = "requests", specifier = ">=2.28" },
+]
 
 [package.metadata.requires-dev]
 connect = [
@@ -79,8 +88,8 @@ name = "cffi"
 version = "2.1.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "pycparser", version = "3.11", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and implementation_name != 'PyPy' and extra == 'group-9-bundle-fe-connect') or (python_full_version < '3.11' and implementation_name != 'PyPy' and extra == 'group-9-bundle-fe-dev') or (python_full_version >= '3.11' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev') or (implementation_name == 'PyPy' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
-    { name = "pycparser", version = "3.12", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and implementation_name != 'PyPy' and extra == 'group-9-bundle-fe-connect') or (python_full_version >= '3.11' and implementation_name != 'PyPy' and extra == 'group-9-bundle-fe-dev') or (python_full_version < '3.11' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev') or (implementation_name == 'PyPy' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
+    { name = "pycparser", version = "3.11", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.11' and implementation_name != 'PyPy') or (python_full_version >= '3.11' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev') or (implementation_name == 'PyPy' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
+    { name = "pycparser", version = "3.12", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.11' and implementation_name != 'PyPy') or (python_full_version < '3.11' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev') or (implementation_name == 'PyPy' and extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
 wheels = [
@@ -219,8 +228,8 @@ name = "cryptography"
 version = "51.0.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy' or (extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
+    { name = "typing-extensions", marker = "python_full_version < '3.11' or (extra == 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev')" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e5/a7/3c9b78fd33e9c264b88fb9233dba784eb3516c892386b404f93e4cb5c68b/cryptography-51.0.1.tar.gz", hash = "sha256:1f763c5bcb70bd3edcf94ba085ea576de3e1f8ca77703b7c06838a67762d7483", size = 909613, upload-time = "2026-12-04T04:10:42.507Z" }
 wheels = [
@@ -923,8 +932,11 @@ name = "pycparser"
 version = "3.12"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
-    "python_full_version >= '3.12'",
-    "python_full_version == '3.11.*'",
+    "python_full_version >= '3.12' and extra != 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev'",
+    "python_full_version == '3.11.*' and extra != 'group-9-bundle-fe-connect' and extra == 'group-9-bundle-fe-dev'",
+    "python_full_version >= '3.12' and extra == 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
+    "python_full_version == '3.11.*' and extra == 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
+    "python_full_version >= '3.11' and extra != 'group-9-bundle-fe-connect' and extra != 'group-9-bundle-fe-dev'",
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/cb/27/eeb9f307bf07060f3d9f9aa0fb8c15b01bdfded0a941e4b2719c7f94cacd/pycparser-3.12.tar.gz", hash = "sha256:f03387877eab82ce01bbdfd0ba7252ee55a90b1c708d5129e2ce915475cf1db6", size = 158785, upload-time = "2026-10-22T13:40:03.56Z" }
 wheels = [

@@ -1,0 +1,30 @@
+# Job serverless que ejecuta la transformación silver empaquetada en el wheel (bundle_fe.etl:main).
+# El wheel lo construye la sección `artifacts` de databricks.yml en cada `bundle deploy`.
+resources:
+  jobs:
+    etl_compras_wheel:
+      name: etl_compras_wheel_${bundle.target}
+
+      # Entorno serverless: versión del runtime y librerías que se instalan antes de correr la task.
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              # Ruta relativa a ESTE archivo (resources/), por eso sube un nivel.
+              # El CLI expande el comodín al wheel que acaba de construir y lo sube al workspace.
+              - ../dist/*.whl
+
+      tasks:
+        - task_key: silver_compras_wheel
+          environment_key: default  # mismo entorno de arriba
+          python_wheel_task:
+            package_name: bundle_fe  # nombre del paquete en pyproject.toml, no el del bundle
+            entry_point: etl         # [project.scripts] etl = "bundle_fe.etl:main"
+            parameters:
+              - --catalog
+              - ${var.catalog}
+              - --schema
+              - ${var.schema}
+              - --source-table
+              - ${var.source_table}

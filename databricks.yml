@@ -4,6 +4,13 @@ bundle:
   name: bundle_fe
   uuid: c43ca57f-9c14-4e2e-8448-89f0d20ccb18
 
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+    path: .
+    dynamic_version: true # en cada depoy se sube un wheel nuevo, sin caché viejo
+
 include:
   - resources/*.yml
 
@@ -19,6 +26,9 @@ variables:
       El valor real no se versiona: va en .databricks/bundle/<target>/variable-overrides.json
       (local) o en la variable de entorno BUNDLE_VAR_notification_email (CI).
     default: ${workspace.current_user.userName}
+  source_table:
+    description: Tabla de compras raw (bronze) que se va a transformar a silver
+    default: workspace.linio.bronze_compras
 
 targets:
   dev:
